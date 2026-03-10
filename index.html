@@ -14,13 +14,62 @@
     <script language="JavaScript" type="text/javascript" src="dblclick.js"></script>
 
     <script>
+        // fetch 是非同步的操作，，需要等待網路回應
+        // 如果不用 async / await，程式會繼續往下跑，而不是等資料回來。
+
+        //** 查單字意思 */
         async function lookup(word) {
+            // await 會 暫停該 function 的執行，直到 Promise 完成。
             const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
             const data = await res.json();
 
-            console.log(data[0].meanings[0].definitions[0].definition);
+            const definitions = data[0].meanings[0].definitions[0].definition;
+
         }
-        lookup("apple");
+        // lookup("apple");
+
+        //** 翻譯 */
+        async function translation(word) {
+            const res = await fetch(`https://fog.ephermis.com/?q=${word}&source=en&target=ZH-Hant&format=text`);
+            const data = await res.json();
+            console.log(data);
+        }
+
+        async function translateWords(sentence) {
+            const words = sentence.split(" ").filter(w => w.trim()); // 拆單字
+            const query = words.join(" "); // 一次送給 API
+
+            const res = await fetch("http://localhost:3000/translate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    q: query,
+                    source: "en",
+                    target: "zh-Hant",
+                    format: "text"
+                })
+            });
+
+            const data = await res.json();
+
+            // 假設 API 回傳翻譯的文字用空格分開
+            const translations = (data.translation || data.result || "").split(" ");
+
+            // 對應回每個單字
+            const result = {};
+            words.forEach((word, i) => {
+                result[word] = translations[i] || "";
+            });
+
+            console.log(result);
+            return result;
+        }
+
+        // 使用範例
+        translateWords("You hold out the box");
+
+
+        // translation("You hold out the box, and open the lid. Whitney grins before he sees the pizza within. There's no hiding the aroma.");
     </script>
 
 </body>
