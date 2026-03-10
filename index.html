@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://code.jquery.com/jquery-4.0.0.js"
+        integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U=" crossorigin="anonymous"></script>
+</head>
+
+<body onload="setupDoubleClick('https://dictionary.cambridge.org/', 'british', false, null, 5, 'popup')">
+    <p>apple</p>
+    <script language="JavaScript" type="text/javascript" src="dblclick.js"></script>
+
+    <script>
+        async function lookup(word) {
+            const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+            const data = await res.json();
+
+            console.log(data[0].meanings[0].definitions[0].definition);
+        }
+        lookup("apple");
+    </script>
+
+</body>
+
+</html>
